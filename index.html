@@ -1,0 +1,1001 @@
+import { useState, useEffect } from "react";
+
+const palette = {
+  bg: "#0f172a",
+  card: "#1e293b",
+  accent1: "#38bdf8",
+  accent2: "#34d399",
+  accent3: "#f472b6",
+  accent4: "#fb923c",
+  accent5: "#a78bfa",
+  text: "#f1f5f9",
+  muted: "#94a3b8",
+  border: "#334155",
+};
+
+const units = [
+  {
+    id: "flowering",
+    title: "النباتات الزهرية",
+    icon: "🌸",
+    color: "#f472b6",
+    sections: [
+      {
+        title: "تعريف النباتات الزهرية",
+        content: "هي النباتات التي تكون أزهاراً تتحول فيما بعد إلى ثمار تحتوي بذوراً.",
+        diagram: {
+          type: "flower",
+          parts: [
+            { label: "الكأس", desc: "حماية الزهرة", color: "#86efac", emoji: "🟢" },
+            { label: "التويج", desc: "جذب الحشرات للمساعدة على التكاثر", color: "#fde68a", emoji: "🌼" },
+            { label: "الطلع", desc: "عضو التذكير", color: "#fca5a5", emoji: "🔴" },
+            { label: "المتاع", desc: "عضو التأنيث", color: "#c4b5fd", emoji: "🟣" },
+          ],
+        },
+      },
+      {
+        title: "التلقيح والإخصاب",
+        content: "",
+        cards: [
+          { term: "التلقيح", def: "عملية انتقال حبوب اللقاح من الطلع إلى المتاع" },
+          { term: "الإخصاب", def: "عملية اتحاد حبة اللقاح بالبويضة الموجودة في المتاع مكوّنةً البذور" },
+          { term: "طرق انتقال حبوب اللقاح", def: "الرياح 💨 — الطيور 🐦 — الحشرات 🐝" },
+        ],
+      },
+      {
+        title: "أنواع البذور",
+        content: "",
+        twoCol: [
+          {
+            title: "ذوات الفلقة الواحدة",
+            color: "#38bdf8",
+            emoji: "🌾",
+            points: ["البذرة على شكل كتلة واحدة", "مثل: الحنطة والقمح والذرة"],
+          },
+          {
+            title: "ذوات الفلقتين",
+            color: "#f472b6",
+            emoji: "🫘",
+            points: ["البذرة على شكل كتلتين متقابلتين", "مثل: الباقلاء"],
+          },
+        ],
+      },
+      {
+        title: "أجزاء البذرة",
+        content: "",
+        cards: [
+          { term: "غلاف البذرة", def: "يحمي البذرة" },
+          { term: "الغذاء المخزون", def: "يوفر الغذاء للجنين" },
+          { term: "الجنين", def: "ينمو ليكون نباتاً جديداً" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "nonflowering",
+    title: "النباتات اللازهرية",
+    icon: "🌿",
+    color: "#34d399",
+    sections: [
+      {
+        title: "تعريف النباتات اللازهرية",
+        content: "هي نباتات واسعة الانتشار لا تُكوّن أزهاراً طوال حياتها ولا تنتج بذوراً. تتكاثر بالأبواغ.",
+        cards: [
+          { term: "الأبواغ", def: "وسيلة التكاثر في النباتات اللازهرية" },
+          { term: "كيس الأبواغ", def: "غلاف قوي يحيط بالأبواغ يحميها من الدرجات العالية وقلة المياه" },
+        ],
+      },
+      {
+        title: "أقسام النباتات اللازهرية",
+        content: "",
+        twoCol: [
+          {
+            title: "الحزازيات",
+            color: "#34d399",
+            emoji: "🪨",
+            points: [
+              "نباتات صغيرة الحجم",
+              "لها شبه جذر وشبه ساق وشبه أوراق",
+              "تحمل كيس الأبواغ على ساقها",
+              "توجد فوق الصخور والجدران القديمة عند توفر الظل والرطوبة",
+            ],
+          },
+          {
+            title: "السرخسيات",
+            color: "#a78bfa",
+            emoji: "🌿",
+            points: [
+              "نباتات كبيرة الحجم",
+              "لها جذر وساق وأوراق",
+              "تحمل كيس الأبواغ على السطح السفلي للورقة",
+              "تنمو عند توفر الظروف الملائمة",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "vertebrates",
+    title: "الحيوانات الفقرية",
+    icon: "🦴",
+    color: "#fb923c",
+    sections: [
+      {
+        title: "العمود الفقري",
+        content: "",
+        cards: [
+          { term: "تعريف العمود الفقري", def: "سلسلة من الفقرات ترتبط مع بعضها البعض، يوجد في الناحية الظهرية لجسم الحيوان" },
+          { term: "وظيفة العمود الفقري", def: "توفير الدعم والإسناد ويسمح بحرية الحركة للكائن" },
+        ],
+      },
+      {
+        title: "تصنيف الحيوانات حسب درجة الحرارة",
+        content: "",
+        twoCol: [
+          {
+            title: "ثابتة درجة الحرارة",
+            color: "#fb923c",
+            emoji: "🌡️",
+            points: ["لا تتغير درجة حرارة أجسامها عندما تتغير درجة حرارة محيطها", "مثل: الطيور والثديات"],
+          },
+          {
+            title: "متغيرة درجة الحرارة",
+            color: "#38bdf8",
+            emoji: "🌊",
+            points: ["لا تستطيع تنظيم درجة حرارة أجسامها", "تتغير بتغير درجة حرارة محيطها", "مثل: الأسماك والزواحف والبرمائيات"],
+          },
+        ],
+      },
+      {
+        title: "أصناف الحيوانات الفقرية",
+        content: "",
+        animals: [
+          {
+            name: "الأسماك",
+            emoji: "🐟",
+            color: "#38bdf8",
+            facts: [
+              "جسمها انسيابي ليساعدها على الحركة في الماء",
+              "يغطيها قشور صلبة ملساء لحماية جسمها",
+              "لها زعانف تساعدها على الحركة",
+            ],
+          },
+          {
+            name: "البرمائيات",
+            emoji: "🐸",
+            color: "#34d399",
+            facts: [
+              "تقضي الجزء الأول من حياتها في الماء ثم تنتقل إلى اليابسة",
+              "جلدها رطب ليساعدها على التنفس",
+            ],
+          },
+          {
+            name: "الزواحف",
+            emoji: "🦎",
+            color: "#f59e0b",
+            facts: [
+              "تبدو كأنها تزحف بسبب قصر أطرافها أو عدم وجودها",
+              "يغطي جسمها حراشف لتقليل تبخر الماء",
+            ],
+          },
+          {
+            name: "الطيور",
+            emoji: "🦅",
+            color: "#fb923c",
+            facts: [
+              "قادرة على الطيران لامتلاكها عظام مجوفة خفيفة",
+              "يغطيها الريش للحفاظ على حرارة أجسامها",
+              "بعض الطيور لا تطير مثل الدجاج والنعام",
+            ],
+          },
+          {
+            name: "الثديات",
+            emoji: "🦁",
+            color: "#f472b6",
+            facts: [
+              "سُميت لأنها ترضع صغارها من أثدائها",
+              "يغطيها الفرو والشعر",
+              "الخفافيش هي النوع الوحيد القادر على الطيران",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "invertebrates",
+    title: "الحيوانات اللافقرية",
+    icon: "🦠",
+    color: "#a78bfa",
+    sections: [
+      {
+        title: "تعريف الحيوانات اللافقرية",
+        content: "هي حيوانات تمتاز بخلو جسمها من العمود الفقري وتنتشر في الطبيعة بشكل كبير.",
+        cards: [],
+      },
+      {
+        title: "أصناف الحيوانات اللافقرية",
+        content: "",
+        animals: [
+          {
+            name: "المساميات",
+            emoji: "🧽",
+            color: "#38bdf8",
+            facts: [
+              "من أبسط أنواع الحيوانات اللافقرية",
+              "تعيش في الماء ثابتة ملتصقة بالصخور",
+              "شكلها يشبه الكأس",
+              "سُميت لأنها تحتوي على ثقوب في جسمها",
+            ],
+          },
+          {
+            name: "الديدان",
+            emoji: "🪱",
+            color: "#34d399",
+            facts: [
+              "دودة الأرض: تحفر أنفاقاً في التربة وتعمل على تهويتها",
+              "دودة الأسكارس: تصيب الجهاز الهضمي وتنتقل عن طريق الأطعمة الملوثة",
+            ],
+          },
+          {
+            name: "المفصليات",
+            emoji: "🦀",
+            color: "#fb923c",
+            facts: [
+              "أكبر مجموعة من الحيوانات اللافقرية",
+              "جسمها مكون من رأس وصدر وبطن",
+              "سُميت لامتلاكها أرجل مفصلية",
+              "تمتلك زوجاً من قرون الاستشعار وظيفتها التحسس",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "circulation",
+    title: "جهاز الدوران",
+    icon: "❤️",
+    color: "#f43f5e",
+    sections: [
+      {
+        title: "تعريف جهاز الدوران",
+        content: "هو أحد أجهزة جسم الإنسان وظيفته نقل المواد داخل الجسم.",
+        cards: [
+          { term: "القلب", def: "العضو الأساسي في جهاز الدوران، يقع داخل القفص الصدري ويميل نحو اليسار قليلاً، وظيفته ضخ الدم إلى أنحاء الجسم" },
+        ],
+      },
+      {
+        title: "الأوعية الدموية",
+        content: "",
+        twoCol: [
+          {
+            title: "الشرايين",
+            color: "#f43f5e",
+            emoji: "🔴",
+            points: ["أوعية دموية ترتبط بالقلب", "تنقل الدم من القلب إلى بقية أجزاء الجسم"],
+          },
+          {
+            title: "الأوردة",
+            color: "#6366f1",
+            emoji: "🔵",
+            points: ["أوعية دموية ترتبط بالقلب", "تنقل الدم من بقية أنحاء الجسم إلى القلب"],
+          },
+        ],
+      },
+      {
+        title: "مكونات الدم",
+        content: "الدم هو سائل أحمر لزج وظيفته نقل الغازات والمواد الغذائية والفضلات وتوزيع الحرارة.",
+        cards: [
+          { term: "البلازما", def: "السائل الذي تسبح فيه خلايا الدم" },
+          { term: "خلايا الدم الحمراء", def: "خلايا قرصية الشكل، وظيفتها نقل الغازات وتعطي الدم اللون الأحمر" },
+          { term: "خلايا الدم البيضاء", def: "خلايا ذات أشكال متعددة، وظيفتها دفاعية تحمي الجسم من الأمراض" },
+          { term: "الصفيحات الدموية", def: "أجزاء من خلايا، وظيفتها تخثر الدم عند حدوث جرح لوقف النزيف" },
+        ],
+      },
+      {
+        title: "الحفاظ على جهاز الدوران",
+        content: "",
+        list: [
+          "تناول الأغذية الصحية الغنية بالحديد والفيتامينات (خضروات، فواكه، ألبان، أسماك)",
+          "ممارسة التمارين الرياضية لزيادة ضربات القلب وتنشيط الدورة الدموية",
+          "معالجة الجروح والاهتمام بنظافة الضمادات وتجنب تلوث الجروح",
+          "مرض الجهاز: فقر الدم (نقص خلايا الدم الحمراء أو الحديد)",
+        ],
+      },
+    ],
+  },
+  {
+    id: "respiratory",
+    title: "جهاز التنفس",
+    icon: "🫁",
+    color: "#38bdf8",
+    sections: [
+      {
+        title: "تعريف جهاز التنفس",
+        content: "هو أحد أجهزة جسم الإنسان وظيفته تبادل الغازات بين الجسم ومحيطه الخارجي.",
+        cards: [
+          { term: "الأنف", def: "الممر الأول لدخول الهواء إلى الجسم" },
+          { term: "البلعوم", def: "تركيب مشترك بين الجهازين الهضمي والتنفسي" },
+          { term: "القصبة الهوائية", def: "تركيب أنبوبي يتفرع إلى فرعين يدخل كل فرع إلى إحدى الرئتين" },
+          { term: "الرئتان", def: "عضوان إسفنجيا القوام يقعان داخل القفص الصدري" },
+          { term: "الحجاب الحاجز", def: "تركيب عضلي يرتفع وينخفض يساعد على انقباض الرئتين وانبساطهما أثناء الشهيق والزفير" },
+        ],
+      },
+      {
+        title: "التبادل الغازي",
+        content: "هو عملية تبادل الغازات بين الجسم والمحيط الخارجي.",
+        twoCol: [
+          {
+            title: "الشهيق",
+            color: "#38bdf8",
+            emoji: "😮‍💨",
+            points: ["يدخل الهواء (الأكسجين) إلى الرئتين"],
+          },
+          {
+            title: "الزفير",
+            color: "#f472b6",
+            emoji: "💨",
+            points: ["تطرح الرئتان غاز ثاني أوكسيد الكاربون خارج الجسم"],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "digestive",
+    title: "الجهاز الهضمي",
+    icon: "🫄",
+    color: "#fb923c",
+    sections: [
+      {
+        title: "تعريف الجهاز الهضمي",
+        content: "هو أحد أجهزة جسم الإنسان وظيفته الهضم والامتصاص.",
+        cards: [
+          { term: "المريء", def: "أنبوب عضلي طويل يمر منه الغذاء إلى المعدة" },
+          { term: "المعدة", def: "عضو عضلي يشبه الكيس، لها فتحتان: واحدة لدخول الطعام والثانية لمروره إلى الأمعاء الدقيقة. وظيفتها: هضم الطعام" },
+          { term: "الأمعاء الدقيقة", def: "أنبوب طويل ملتف يبلغ طوله نحو 6 أمتار. وظيفته: هضم وامتصاص الغذاء" },
+          { term: "الأمعاء الغليظة", def: "أنبوب عضلي يبلغ طوله 1.5 متر وينتهي بفتحة المخرج. وظيفته: امتصاص المواد الغذائية وإفراز مادة مخاطية تُحيط المواد غير المهضومة لتسهيل طرحها" },
+        ],
+      },
+      {
+        title: "الغدد الملحقة",
+        content: "",
+        twoCol: [
+          {
+            title: "الكبد",
+            color: "#fb923c",
+            emoji: "🟠",
+            points: [
+              "عضو مثلث الشكل يقع في الجهة اليمنى من البطن",
+              "يُفرز مادة تساعد في هضم المواد الدهنية تُسمى الصفراء",
+            ],
+          },
+          {
+            title: "البنكرياس",
+            color: "#a78bfa",
+            emoji: "🟣",
+            points: [
+              "يقع أسفل المعدة",
+              "يُفرز مواد لإكمال عملية الهضم",
+              "يُفرز الأنسولين الذي ينظم مستوى السكر في الدم",
+            ],
+          },
+        ],
+      },
+      {
+        title: "مراحل عملية الهضم",
+        content: "",
+        steps: [
+          "تبدأ عملية الهضم في الفم: الأسنان تقطع الطعام وتخلطه باللعاب",
+          "اللسان يساعد على بلع الطعام ودفعه إلى البلعوم ثم المريء فالمعدة",
+          "في المعدة: تُفرز مواد كيميائية ويتحول الغذاء إلى كتلة سائلة",
+          "ينتقل الغذاء إلى الأمعاء الدقيقة ويتم امتصاص المواد الغذائية",
+          "المواد غير المهضومة تنتقل إلى الأمعاء الغليظة ثم تُطرح خارج الجسم",
+        ],
+      },
+      {
+        title: "الحفاظ على صحة الجهاز الهضمي",
+        content: "",
+        list: [
+          "مضغ الطعام جيداً قبل بلعه",
+          "تناول الغذاء الصحي المتوازن بكميات معتدلة",
+          "تجنب تناول الطعام المكشوف من الباعة المتجولين",
+          "مراعاة الفترة الزمنية بين الوجبات لإتمام الهضم",
+          "ممارسة الرياضة وتجنب النوم بعد الطعام مباشرة",
+          "مرض الجهاز: قرحة المعدة",
+        ],
+      },
+    ],
+  },
+  {
+    id: "urinary",
+    title: "الجهاز البولي",
+    icon: "🫘",
+    color: "#34d399",
+    sections: [
+      {
+        title: "تعريف الجهاز البولي",
+        content: "هو أحد أجهزة جسم الإنسان وظيفته الإخراج.",
+        cards: [
+          { term: "الكليتان", def: "تقعان على جانبي الجسم، تشبه حبة الفاصوليا، تتكون من طبقتين: القشرة واللب. تجمع الفضلات المستخلصة من الدم في حوض الكلية. وظيفتها: تنقية الدم وطرح الفضلات" },
+          { term: "الحالبان", def: "تركيبان أنبوبيان يصلان بين الكلية والمثانة" },
+          { term: "المثانة", def: "عضو عضلي يشبه الكيس يقع أسفل البطن، لها مرونة كبيرة تسمح بالتمدد حسب كمية البول" },
+          { term: "الإحليل", def: "أنبوب ينقل البول من المثانة إلى خارج الجسم" },
+        ],
+      },
+      {
+        title: "تركيب البول والإخراج",
+        content: "",
+        cards: [
+          { term: "تركيب البول", def: "ماء 95% + أملاح 2% + يوريا 3% (مادة حامضية تنتج من هضم البروتينات)" },
+          { term: "الإخراج", def: "عملية تخلص الجسم من الفضلات الناتجة عن العمليات الحيوية من ماء زائد وأملاح عن طريق الكلية" },
+        ],
+      },
+      {
+        title: "الحفاظ على صحة الجهاز البولي",
+        content: "",
+        list: [
+          "شرب الماء بكميات معتدلة يومياً لأنه يعمل على تنقية الدم من الفضلات",
+          "تجنب الحركات العنيفة عند ممارسة الرياضة لتجنب الإضرار بالكلية",
+          "تجنب الإكثار من الأغذية الغنية بالأملاح لأنها تترسب في الكلية مكونةً الرمل والحصى",
+          "مرض الجهاز: الفشل الكلوي",
+        ],
+      },
+    ],
+  },
+  {
+    id: "elements",
+    title: "العناصر وأنواعها",
+    icon: "⚗️",
+    color: "#facc15",
+    sections: [
+      {
+        title: "تعريف العنصر",
+        content: "هو أبسط وحدة بنائية للمواد من حولنا ولا يمكن تجزئته إلى مواد أخرى أبسط منه عن طريق التغيرات الفيزيائية والكيميائية. عدد العناصر المعروفة: 118 عنصراً (94 في الطبيعة والبقية اصطناعية).",
+        cards: [
+          { term: "الحالات الثلاث للعناصر", def: "صلبة (مثل الذهب) — سائلة (مثل الزئبق والبروم) — غازية (مثل الأكسجين)" },
+        ],
+      },
+      {
+        title: "أنواع العناصر",
+        content: "",
+        animals: [
+          {
+            name: "الفلزات",
+            emoji: "🔩",
+            color: "#facc15",
+            facts: [
+              "تتميز ببريق معدني",
+              "قابلة للطرق والسحب",
+              "لها القدرة على التوصيل الحراري والكهربائي",
+              "أغلبها صلبة: الحديد، النحاس، الذهب، الفضة، الرصاص (الزئبق سائل)",
+            ],
+          },
+          {
+            name: "اللافلزات",
+            emoji: "💨",
+            color: "#38bdf8",
+            facts: [
+              "لا تتميز ببريق معدني",
+              "غير قابلة للطرق والسحب",
+              "ليس لها القدرة على توصيل الحرارة والكهرباء",
+              "أغلبها غازية: الأكسجين، النتروجين، الكلور (البروم سائل)",
+              "الصلبة منها هشة: الكاربون، الكبريت",
+            ],
+          },
+          {
+            name: "أشباه الفلزات",
+            emoji: "🔬",
+            color: "#a78bfa",
+            facts: [
+              "لها صفات مشتركة بين الفلزات واللافلزات",
+              "لها القدرة على التوصيل الكهربائي والحراري لكن بنسبة أقل من الفلزات",
+              "مثال: السيليكون",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+// Quiz questions bank
+const allQuestions = [
+  // Flowering plants
+  { unit: "flowering", q: "ما هو الجزء المسؤول عن التكاثر في النباتات الزهرية؟", options: ["الورقة", "الزهرة", "الجذر", "الساق"], answer: 1 },
+  { unit: "flowering", q: "ما هو تعريف التلقيح؟", options: ["اتحاد البويضة بالحبة", "انتقال حبوب اللقاح من الطلع إلى المتاع", "نمو البذرة", "تحول الزهرة إلى ثمرة"], answer: 1 },
+  { unit: "flowering", q: "عضو التذكير في الزهرة هو؟", options: ["الكأس", "التويج", "الطلع", "المتاع"], answer: 2 },
+  { unit: "flowering", q: "عضو التأنيث في الزهرة هو؟", options: ["الكأس", "التويج", "الطلع", "المتاع"], answer: 3 },
+  { unit: "flowering", q: "ما وظيفة التويج؟", options: ["حماية الزهرة", "جذب الحشرات للمساعدة على التكاثر", "عضو التذكير", "إنتاج البذور"], answer: 1 },
+  { unit: "flowering", q: "الباقلاء مثال على؟", options: ["ذوات الفلقة الواحدة", "ذوات الفلقتين", "النباتات اللازهرية", "السرخسيات"], answer: 1 },
+  { unit: "flowering", q: "ما وظيفة الغذاء المخزون في البذرة؟", options: ["حماية البذرة", "توفير الغذاء للجنين", "إنتاج الأزهار", "امتصاص الماء"], answer: 1 },
+  // Non-flowering plants
+  { unit: "nonflowering", q: "بماذا تتكاثر النباتات اللازهرية؟", options: ["البذور", "الأزهار", "الأبواغ", "الثمار"], answer: 2 },
+  { unit: "nonflowering", q: "ما الفرق الرئيسي بين الحزازيات والسرخسيات من حيث الحجم؟", options: ["الحزازيات كبيرة والسرخسيات صغيرة", "الحزازيات صغيرة والسرخسيات كبيرة", "كلاهما نفس الحجم", "يتفاوت الحجم"], answer: 1 },
+  { unit: "nonflowering", q: "أين تحمل السرخسيات كيس الأبواغ؟", options: ["على الساق", "على الجذر", "على السطح السفلي للورقة", "على السطح العلوي للورقة"], answer: 2 },
+  { unit: "nonflowering", q: "ما وظيفة كيس الأبواغ؟", options: ["امتصاص الماء", "حماية الأبواغ من الدرجات العالية وقلة المياه", "إنتاج الطاقة", "التلقيح"], answer: 1 },
+  // Vertebrates
+  { unit: "vertebrates", q: "ما وظيفة العمود الفقري؟", options: ["الهضم", "توفير الدعم والإسناد وحرية الحركة", "التنفس", "الدوران"], answer: 1 },
+  { unit: "vertebrates", q: "ما سبب انسيابية جسم السمكة؟", options: ["للحماية من الأعداء", "للمساعدة على الحركة في الماء", "للتنفس", "للتكاثر"], answer: 1 },
+  { unit: "vertebrates", q: "ما سبب رطوبة جلد الضفدع؟", options: ["للتمويه", "لأنه يعيش في الماء", "ليساعدها على التنفس", "للتنظيم الحراري"], answer: 2 },
+  { unit: "vertebrates", q: "لماذا تستطيع الطيور الطيران؟", options: ["بسبب أجنحتها فقط", "لامتلاكها عظام مجوفة خفيفة وجسم مناسب للطيران", "بسبب الريش", "لصغر حجمها"], answer: 1 },
+  { unit: "vertebrates", q: "الخفافيش هي الثديات الوحيدة القادرة على؟", options: ["السباحة", "الطيران", "الجري السريع", "التخفي"], answer: 1 },
+  { unit: "vertebrates", q: "ما الذي يغطي جسم الزواحف؟", options: ["الريش", "الفرو", "الحراشف", "القشور"], answer: 2 },
+  { unit: "vertebrates", q: "لماذا سُميت البرمائيات بهذا الاسم؟", options: ["لألوانها", "لأنها تقضي حياتها في الماء فقط", "لأنها تعيش في البر فقط", "لأنها تقضي الجزء الأول في الماء ثم تنتقل لليابسة"], answer: 3 },
+  // Invertebrates
+  { unit: "invertebrates", q: "ما الذي يميز الحيوانات اللافقرية؟", options: ["وجود العمود الفقري", "خلو جسمها من العمود الفقري", "الطيران", "العيش في الماء فقط"], answer: 1 },
+  { unit: "invertebrates", q: "لماذا سُميت المساميات بهذا الاسم؟", options: ["لشكلها", "لأنها تعيش في الماء", "لأنها تحتوي على ثقوب في جسمها", "للونها"], answer: 2 },
+  { unit: "invertebrates", q: "لماذا سُميت المفصليات بهذا الاسم؟", options: ["لحجمها", "لشكل أجنحتها", "لامتلاكها أرجل مفصلية", "لألوانها"], answer: 2 },
+  { unit: "invertebrates", q: "ما وظيفة قرون الاستشعار في المفصليات؟", options: ["التغذية", "التكاثر", "التحسس", "التنفس"], answer: 2 },
+  // Circulation
+  { unit: "circulation", q: "ما وظيفة القلب؟", options: ["الهضم", "التنفس", "ضخ الدم إلى أنحاء الجسم", "إفراز الهرمونات"], answer: 2 },
+  { unit: "circulation", q: "الشرايين تنقل الدم؟", options: ["من الجسم إلى القلب", "من القلب إلى بقية أجزاء الجسم", "من الرئتين إلى القلب", "من المعدة إلى الكبد"], answer: 1 },
+  { unit: "circulation", q: "ما وظيفة خلايا الدم البيضاء؟", options: ["نقل الغازات", "إعطاء الدم لونه", "تخثر الدم", "حماية الجسم من الأمراض"], answer: 3 },
+  { unit: "circulation", q: "ما وظيفة الصفيحات الدموية؟", options: ["نقل الأكسجين", "تخثر الدم لوقف النزيف", "الدفاع عن الجسم", "نقل المواد الغذائية"], answer: 1 },
+  { unit: "circulation", q: "ما مرض جهاز الدوران الذي يقل فيه عدد خلايا الدم الحمراء؟", options: ["السكري", "فقر الدم", "الفشل الكلوي", "الربو"], answer: 1 },
+  // Respiratory
+  { unit: "respiratory", q: "ما وظيفة جهاز التنفس؟", options: ["هضم الطعام", "ضخ الدم", "تبادل الغازات بين الجسم والمحيط", "إفراز البول"], answer: 2 },
+  { unit: "respiratory", q: "القصبة الهوائية تتفرع إلى؟", options: ["ثلاثة فروع", "أربعة فروع", "فرعين", "فرع واحد"], answer: 2 },
+  { unit: "respiratory", q: "ما وظيفة الحجاب الحاجز؟", options: ["هضم الطعام", "مساعدة الرئتين على الانقباض والانبساط", "ضخ الدم", "ترشيح الدم"], answer: 1 },
+  { unit: "respiratory", q: "الغاز الذي يُطرح عند الزفير هو؟", options: ["الأكسجين", "النتروجين", "ثاني أوكسيد الكاربون", "الهيدروجين"], answer: 2 },
+  // Digestive
+  { unit: "digestive", q: "كم يبلغ طول الأمعاء الدقيقة؟", options: ["3 أمتار", "6 أمتار", "1.5 متر", "10 أمتار"], answer: 1 },
+  { unit: "digestive", q: "كم يبلغ طول الأمعاء الغليظة؟", options: ["6 أمتار", "3 أمتار", "1.5 متر", "2 متر"], answer: 2 },
+  { unit: "digestive", q: "ما وظيفة الكبد؟", options: ["إفراز الأنسولين", "إفراز الصفراء لهضم المواد الدهنية", "إنتاج خلايا الدم", "التنفس"], answer: 1 },
+  { unit: "digestive", q: "ما وظيفة الأنسولين؟", options: ["هضم الدهون", "تنظيم مستوى السكر في الدم", "تخثر الدم", "إزالة الفضلات"], answer: 1 },
+  { unit: "digestive", q: "أين تبدأ عملية الهضم؟", options: ["في المعدة", "في الأمعاء الدقيقة", "في الفم", "في المريء"], answer: 2 },
+  // Urinary
+  { unit: "urinary", q: "ما وظيفة الكليتين؟", options: ["هضم الطعام", "تنقية الدم وطرح الفضلات", "ضخ الدم", "التنفس"], answer: 1 },
+  { unit: "urinary", q: "ما نسبة الماء في البول؟", options: ["50%", "75%", "90%", "95%"], answer: 3 },
+  { unit: "urinary", q: "ما المادة الحامضية الموجودة في البول والناتجة عن هضم البروتينات؟", options: ["الصفراء", "الأنسولين", "اليوريا", "البلازما"], answer: 2 },
+  { unit: "urinary", q: "ما مرض جهاز البولي؟", options: ["قرحة المعدة", "فقر الدم", "الفشل الكلوي", "الربو"], answer: 2 },
+  // Elements
+  { unit: "elements", q: "كم عدد العناصر المعروفة حتى اليوم؟", options: ["94", "108", "118", "126"], answer: 2 },
+  { unit: "elements", q: "الزئبق عنصر؟", options: ["صلب", "غازي", "سائل", "بلازما"], answer: 2 },
+  { unit: "elements", q: "ما صفة الفلزات من حيث التوصيل؟", options: ["لا تُوصّل الحرارة والكهرباء", "تُوصّل الحرارة والكهرباء", "تُوصّل الكهرباء فقط", "تُوصّل الحرارة فقط"], answer: 1 },
+  { unit: "elements", q: "اللافلزات الصلبة تكون؟", options: ["قابلة للطرق", "لامعة", "هشة", "موصلة للكهرباء"], answer: 2 },
+  { unit: "elements", q: "السيليكون مثال على؟", options: ["فلز", "لافلز", "شبه فلز", "غاز نبيل"], answer: 2 },
+];
+
+export default function App() {
+  const [view, setView] = useState("home"); // home | unit | quiz
+  const [activeUnit, setActiveUnit] = useState(null);
+  const [activeSection, setActiveSection] = useState(0);
+  const [quizMode, setQuizMode] = useState("all"); // all | unit
+  const [quizUnit, setQuizUnit] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [qIndex, setQIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [wrongAnswers, setWrongAnswers] = useState([]);
+
+  function startQuiz(unitId) {
+    const pool = unitId ? allQuestions.filter(q => q.unit === unitId) : [...allQuestions];
+    const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, unitId ? Math.min(pool.length, 15) : 40);
+    setQuestions(shuffled);
+    setQIndex(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+    setWrongAnswers([]);
+    setQuizUnit(unitId);
+    setView("quiz");
+  }
+
+  function handleAnswer(idx) {
+    if (selected !== null) return;
+    setSelected(idx);
+    if (idx === questions[qIndex].answer) {
+      setScore(s => s + 1);
+    } else {
+      setWrongAnswers(w => [...w, questions[qIndex]]);
+    }
+  }
+
+  function nextQuestion() {
+    if (qIndex + 1 >= questions.length) {
+      setFinished(true);
+    } else {
+      setQIndex(i => i + 1);
+      setSelected(null);
+    }
+  }
+
+  const unit = activeUnit ? units.find(u => u.id === activeUnit) : null;
+
+  const styles = {
+    app: {
+      minHeight: "100vh",
+      background: palette.bg,
+      color: palette.text,
+      fontFamily: "'Cairo', 'Noto Kufi Arabic', 'Arial', sans-serif",
+      direction: "rtl",
+      padding: "0",
+    },
+    header: {
+      background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+      borderBottom: `1px solid ${palette.border}`,
+      padding: "16px 20px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      position: "sticky",
+      top: 0,
+      zIndex: 100,
+    },
+    logo: {
+      fontSize: "22px",
+      fontWeight: 900,
+      background: `linear-gradient(90deg, ${palette.accent1}, ${palette.accent2})`,
+      WebkitBackgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+    },
+    backBtn: {
+      background: "none",
+      border: `1px solid ${palette.border}`,
+      color: palette.muted,
+      padding: "6px 14px",
+      borderRadius: "8px",
+      cursor: "pointer",
+      fontSize: "14px",
+    },
+    heroSection: {
+      textAlign: "center",
+      padding: "40px 20px 20px",
+    },
+    heroTitle: {
+      fontSize: "28px",
+      fontWeight: 900,
+      marginBottom: "8px",
+      background: `linear-gradient(135deg, ${palette.accent1}, ${palette.accent2}, ${palette.accent3})`,
+      WebkitBackgroundClip: "text",
+      WebkitTextFillColor: "transparent",
+    },
+    heroSub: { color: palette.muted, fontSize: "15px", marginBottom: "24px" },
+    grid: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+      gap: "12px",
+      padding: "0 16px 24px",
+      maxWidth: "900px",
+      margin: "0 auto",
+    },
+    unitCard: (color) => ({
+      background: palette.card,
+      border: `2px solid ${color}33`,
+      borderRadius: "16px",
+      padding: "20px 16px",
+      cursor: "pointer",
+      textAlign: "center",
+      transition: "all 0.2s",
+      position: "relative",
+      overflow: "hidden",
+    }),
+    unitEmoji: { fontSize: "32px", marginBottom: "8px" },
+    unitTitle: (color) => ({ fontSize: "14px", fontWeight: 700, color }),
+    quizBanner: {
+      background: `linear-gradient(135deg, #312e81, #1e1b4b)`,
+      border: `2px solid ${palette.accent5}44`,
+      borderRadius: "16px",
+      padding: "20px",
+      margin: "0 16px 24px",
+      maxWidth: "868px",
+      marginLeft: "auto",
+      marginRight: "auto",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: "12px",
+    },
+    quizBtn: {
+      background: palette.accent5,
+      color: "#fff",
+      border: "none",
+      borderRadius: "10px",
+      padding: "10px 22px",
+      fontSize: "15px",
+      fontWeight: 700,
+      cursor: "pointer",
+    },
+  };
+
+  if (view === "home") {
+    return (
+      <div style={styles.app}>
+        <header style={styles.header}>
+          <div style={styles.logo}>🔬 علوم الصف الخامس</div>
+          <div style={{ fontSize: "13px", color: palette.muted }}>2025-2026</div>
+        </header>
+        <div style={styles.heroSection}>
+          <div style={styles.heroTitle}>ملخص العلوم التفاعلي</div>
+          <div style={styles.heroSub}>اختر درساً للمراجعة أو ابدأ اختباراً شاملاً</div>
+        </div>
+        <div style={{ ...styles.quizBanner, marginBottom: "16px" }}>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: "17px", marginBottom: "4px" }}>🏆 اختبار شامل من 100 درجة</div>
+            <div style={{ color: palette.muted, fontSize: "13px" }}>40 سؤال من جميع الوحدات</div>
+          </div>
+          <button style={styles.quizBtn} onClick={() => startQuiz(null)}>ابدأ الاختبار الشامل</button>
+        </div>
+        <div style={styles.grid}>
+          {units.map(u => (
+            <div
+              key={u.id}
+              style={styles.unitCard(u.color)}
+              onClick={() => { setActiveUnit(u.id); setActiveSection(0); setView("unit"); }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = u.color; e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = `${u.color}33`; e.currentTarget.style.transform = "none"; }}
+            >
+              <div style={styles.unitEmoji}>{u.icon}</div>
+              <div style={styles.unitTitle(u.color)}>{u.title}</div>
+              <button
+                style={{ marginTop: "10px", background: `${u.color}22`, border: `1px solid ${u.color}44`, color: u.color, borderRadius: "8px", padding: "4px 10px", fontSize: "12px", cursor: "pointer", fontFamily: "inherit" }}
+                onClick={e => { e.stopPropagation(); startQuiz(u.id); }}
+              >اختبار</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "unit" && unit) {
+    const sec = unit.sections[activeSection];
+    return (
+      <div style={styles.app}>
+        <header style={styles.header}>
+          <div style={{ ...styles.logo, fontSize: "18px" }}>{unit.icon} {unit.title}</div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button style={{ ...styles.backBtn, background: unit.color, color: "#000", border: "none", fontFamily: "inherit" }} onClick={() => startQuiz(unit.id)}>🎯 اختبار الوحدة</button>
+            <button style={{ ...styles.backBtn, fontFamily: "inherit" }} onClick={() => setView("home")}>← رجوع</button>
+          </div>
+        </header>
+        {/* Section tabs */}
+        <div style={{ display: "flex", gap: "8px", padding: "12px 16px", overflowX: "auto", borderBottom: `1px solid ${palette.border}` }}>
+          {unit.sections.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveSection(i)}
+              style={{
+                background: activeSection === i ? unit.color : "transparent",
+                color: activeSection === i ? "#000" : palette.muted,
+                border: `1px solid ${activeSection === i ? unit.color : palette.border}`,
+                borderRadius: "20px",
+                padding: "6px 14px",
+                fontSize: "13px",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                fontFamily: "inherit",
+                fontWeight: activeSection === i ? 700 : 400,
+              }}
+            >
+              {s.title}
+            </button>
+          ))}
+        </div>
+        {/* Section content */}
+        <div style={{ maxWidth: "800px", margin: "0 auto", padding: "20px 16px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: 900, color: unit.color, marginBottom: "16px" }}>{sec.title}</h2>
+          {sec.content && (
+            <div style={{ background: `${unit.color}11`, border: `1px solid ${unit.color}44`, borderRadius: "12px", padding: "14px 16px", marginBottom: "16px", lineHeight: 1.8, fontSize: "15px" }}>
+              {sec.content}
+            </div>
+          )}
+          {sec.diagram && (
+            <div style={{ background: palette.card, borderRadius: "16px", padding: "20px", marginBottom: "16px" }}>
+              <div style={{ fontSize: "16px", fontWeight: 700, marginBottom: "14px", textAlign: "center" }}>🌸 أجزاء الزهرة</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                {sec.diagram.parts.map((p, i) => (
+                  <div key={i} style={{ background: `${p.color}22`, border: `2px solid ${p.color}66`, borderRadius: "12px", padding: "12px", textAlign: "center" }}>
+                    <div style={{ fontSize: "24px" }}>{p.emoji}</div>
+                    <div style={{ fontWeight: 800, fontSize: "15px", color: p.color }}>{p.label}</div>
+                    <div style={{ fontSize: "12px", color: palette.muted, marginTop: "4px" }}>{p.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {sec.cards && sec.cards.length > 0 && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
+              {sec.cards.map((c, i) => (
+                <div key={i} style={{ background: palette.card, border: `1px solid ${unit.color}33`, borderRadius: "12px", padding: "14px 16px" }}>
+                  <div style={{ color: unit.color, fontWeight: 800, marginBottom: "4px", fontSize: "14px" }}>📌 {c.term}</div>
+                  <div style={{ lineHeight: 1.7, fontSize: "14px" }}>{c.def}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.twoCol && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px" }}>
+              {sec.twoCol.map((col, i) => (
+                <div key={i} style={{ background: `${col.color}11`, border: `2px solid ${col.color}44`, borderRadius: "14px", padding: "14px" }}>
+                  <div style={{ fontSize: "24px", marginBottom: "6px" }}>{col.emoji}</div>
+                  <div style={{ color: col.color, fontWeight: 800, marginBottom: "8px", fontSize: "14px" }}>{col.title}</div>
+                  {col.points.map((p, j) => (
+                    <div key={j} style={{ fontSize: "13px", marginBottom: "4px", display: "flex", gap: "6px" }}>
+                      <span style={{ color: col.color }}>•</span><span>{p}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.animals && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
+              {sec.animals.map((a, i) => (
+                <div key={i} style={{ background: palette.card, border: `2px solid ${a.color}44`, borderRadius: "14px", padding: "14px 16px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                    <span style={{ fontSize: "28px" }}>{a.emoji}</span>
+                    <span style={{ color: a.color, fontWeight: 800, fontSize: "16px" }}>{a.name}</span>
+                  </div>
+                  {a.facts.map((f, j) => (
+                    <div key={j} style={{ fontSize: "13px", marginBottom: "4px", display: "flex", gap: "6px", paddingRight: "8px" }}>
+                      <span style={{ color: a.color }}>✓</span><span>{f}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.steps && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "16px" }}>
+              {sec.steps.map((s, i) => (
+                <div key={i} style={{ background: palette.card, border: `1px solid ${unit.color}33`, borderRadius: "12px", padding: "12px 16px", display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                  <div style={{ background: unit.color, color: "#000", borderRadius: "50%", width: "26px", height: "26px", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 900, fontSize: "13px", flexShrink: 0 }}>{i + 1}</div>
+                  <div style={{ fontSize: "14px", lineHeight: 1.7 }}>{s}</div>
+                </div>
+              ))}
+            </div>
+          )}
+          {sec.list && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "16px" }}>
+              {sec.list.map((item, i) => (
+                <div key={i} style={{ background: palette.card, borderRadius: "10px", padding: "10px 14px", fontSize: "14px", display: "flex", gap: "8px", alignItems: "flex-start" }}>
+                  <span style={{ color: unit.color, fontWeight: 700 }}>{i + 1}.</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* Navigation */}
+          <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+            {activeSection > 0 && (
+              <button style={{ ...styles.backBtn, fontFamily: "inherit", flex: 1 }} onClick={() => setActiveSection(s => s - 1)}>← السابق</button>
+            )}
+            {activeSection < unit.sections.length - 1 && (
+              <button style={{ background: unit.color, color: "#000", border: "none", borderRadius: "10px", padding: "10px 20px", fontSize: "15px", fontWeight: 700, cursor: "pointer", flex: 1, fontFamily: "inherit" }} onClick={() => setActiveSection(s => s + 1)}>التالي →</button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "quiz") {
+    const totalQ = questions.length;
+    const percentage = Math.round((score / totalQ) * 100);
+    const unitObj = quizUnit ? units.find(u => u.id === quizUnit) : null;
+    const color = unitObj ? unitObj.color : palette.accent1;
+
+    if (finished) {
+      const grade = percentage >= 90 ? "ممتاز 🌟" : percentage >= 75 ? "جيد جداً 👍" : percentage >= 60 ? "جيد ✅" : "بحاجة للمراجعة 📚";
+      return (
+        <div style={styles.app}>
+          <header style={styles.header}>
+            <div style={styles.logo}>نتيجة الاختبار</div>
+            <button style={{ ...styles.backBtn, fontFamily: "inherit" }} onClick={() => setView("home")}>← الرئيسية</button>
+          </header>
+          <div style={{ maxWidth: "600px", margin: "0 auto", padding: "30px 16px", textAlign: "center" }}>
+            <div style={{ fontSize: "72px", marginBottom: "8px" }}>
+              {percentage >= 90 ? "🏆" : percentage >= 75 ? "🥈" : percentage >= 60 ? "🥉" : "📚"}
+            </div>
+            <div style={{ fontSize: "26px", fontWeight: 900, marginBottom: "8px", color }}>
+              {grade}
+            </div>
+            <div style={{ background: palette.card, borderRadius: "20px", padding: "24px", marginBottom: "20px" }}>
+              <div style={{ fontSize: "18px", marginBottom: "6px" }}>درجتك من 100</div>
+              <div style={{ fontSize: "64px", fontWeight: 900, color, lineHeight: 1 }}>{percentage}</div>
+              <div style={{ color: palette.muted, marginTop: "8px" }}>{score} صحيحة من {totalQ} سؤال</div>
+              {/* Progress bar */}
+              <div style={{ background: palette.border, borderRadius: "99px", height: "10px", marginTop: "16px", overflow: "hidden" }}>
+                <div style={{ background: color, height: "100%", width: `${percentage}%`, borderRadius: "99px", transition: "width 1s ease" }} />
+              </div>
+            </div>
+            {wrongAnswers.length > 0 && (
+              <div style={{ background: "#7f1d1d22", border: "1px solid #ef444433", borderRadius: "14px", padding: "16px", marginBottom: "20px", textAlign: "right" }}>
+                <div style={{ color: "#f87171", fontWeight: 700, marginBottom: "12px", fontSize: "15px" }}>❌ الأسئلة التي أخطأت فيها:</div>
+                {wrongAnswers.map((wq, i) => (
+                  <div key={i} style={{ background: palette.card, borderRadius: "10px", padding: "10px 14px", marginBottom: "8px" }}>
+                    <div style={{ fontWeight: 700, fontSize: "13px", marginBottom: "4px" }}>{wq.q}</div>
+                    <div style={{ color: "#34d399", fontSize: "13px" }}>✓ الإجابة الصحيحة: {wq.options[wq.answer]}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
+              <button style={{ background: color, color: "#000", border: "none", borderRadius: "12px", padding: "12px 24px", fontSize: "15px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }} onClick={() => startQuiz(quizUnit)}>🔄 إعادة الاختبار</button>
+              <button style={{ ...styles.backBtn, fontFamily: "inherit", padding: "12px 24px", fontSize: "15px" }} onClick={() => setView("home")}>🏠 الرئيسية</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const q = questions[qIndex];
+    return (
+      <div style={styles.app}>
+        <header style={styles.header}>
+          <div style={styles.logo}>🎯 {quizUnit ? unitObj?.title : "اختبار شامل"}</div>
+          <button style={{ ...styles.backBtn, fontFamily: "inherit" }} onClick={() => setView("home")}>← رجوع</button>
+        </header>
+        <div style={{ maxWidth: "600px", margin: "0 auto", padding: "20px 16px" }}>
+          {/* Progress */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+            <div style={{ color: palette.muted, fontSize: "13px" }}>سؤال {qIndex + 1} من {totalQ}</div>
+            <div style={{ color: color, fontWeight: 700, fontSize: "14px" }}>✓ {score} صحيحة</div>
+          </div>
+          <div style={{ background: palette.border, borderRadius: "99px", height: "6px", marginBottom: "20px", overflow: "hidden" }}>
+            <div style={{ background: color, height: "100%", width: `${((qIndex) / totalQ) * 100}%`, borderRadius: "99px" }} />
+          </div>
+          {/* Question */}
+          <div style={{ background: palette.card, border: `2px solid ${color}44`, borderRadius: "16px", padding: "20px", marginBottom: "16px", fontSize: "16px", fontWeight: 700, lineHeight: 1.7 }}>
+            {q.q}
+          </div>
+          {/* Options */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px" }}>
+            {q.options.map((opt, i) => {
+              let bg = palette.card;
+              let border = palette.border;
+              let textColor = palette.text;
+              if (selected !== null) {
+                if (i === q.answer) { bg = "#14532d"; border = "#22c55e"; textColor = "#86efac"; }
+                else if (i === selected && i !== q.answer) { bg = "#7f1d1d"; border = "#ef4444"; textColor = "#fca5a5"; }
+              }
+              return (
+                <button
+                  key={i}
+                  onClick={() => handleAnswer(i)}
+                  style={{
+                    background: bg,
+                    border: `2px solid ${border}`,
+                    borderRadius: "12px",
+                    padding: "12px 16px",
+                    fontSize: "15px",
+                    color: textColor,
+                    cursor: selected === null ? "pointer" : "default",
+                    textAlign: "right",
+                    fontFamily: "inherit",
+                    fontWeight: 500,
+                    transition: "all 0.15s",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
+                  <span style={{ background: selected !== null && i === q.answer ? "#22c55e" : selected !== null && i === selected ? "#ef4444" : palette.border, borderRadius: "50%", width: "28px", height: "28px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", flexShrink: 0, fontWeight: 700 }}>
+                    {String.fromCharCode(0x0041 + i)}
+                  </span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+          {selected !== null && (
+            <button
+              onClick={nextQuestion}
+              style={{ background: color, color: "#000", border: "none", borderRadius: "12px", padding: "14px", fontSize: "16px", fontWeight: 700, cursor: "pointer", width: "100%", fontFamily: "inherit" }}
+            >
+              {qIndex + 1 >= totalQ ? "عرض النتيجة" : "السؤال التالي →"}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
